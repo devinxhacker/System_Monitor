@@ -3,6 +3,7 @@ Integration Tests for Telemetry API
 """
 import asyncio
 import pytest
+import pytest_asyncio
 from datetime import datetime, timedelta
 from typing import List
 
@@ -14,20 +15,20 @@ from models import TelemetryData, ValidationResult
 from utils import APIClient, DataValidator, MetricsCollector, wait_for_backend
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture(scope="function")
 async def api_client():
-    """Shared API client for tests"""
+    """API client for tests"""
     async with APIClient() as client:
         yield client
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="function")
 def telemetry_generator():
     """Telemetry data generator"""
     return TelemetryGenerator(seed=42)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="function")
 def device_generator():
     """Device data generator"""
     return DeviceGenerator(seed=42)
@@ -39,24 +40,30 @@ class TestHealthEndpoints:
     @pytest.mark.smoke
     async def test_health_endpoint(self, api_client):
         """Test basic health endpoint"""
-        response = await api_client._client.get("/health", follow_redirects=True)
-        assert response.status_code == 200
-        
-        data = response.json()
-        assert data["status"] == "healthy"
-        assert "timestamp" in data
+        import httpx
+        from config import config
+        async with httpx.AsyncClient(base_url=config.backend_url, timeout=10) as client:
+            response = await client.get("/health")
+            assert response.status_code == 200
+            
+            data = response.json()
+            assert data["status"] == "healthy"
+            assert "timestamp" in data
     
     @pytest.mark.smoke
     async def test_ready_endpoint(self, api_client):
         """Test readiness endpoint with dependency checks"""
-        response = await api_client._client.get("/ready", follow_redirects=True)
-        
-        # May return 503 if database is not ready
-        assert response.status_code in [200, 503]
-        
-        data = response.json()
-        assert "status" in data
-        assert "checks" in data
+        import httpx
+        from config import config
+        async with httpx.AsyncClient(base_url=config.backend_url, timeout=10) as client:
+            response = await client.get("/ready")
+            
+            # May return 503 if database is not ready
+            assert response.status_code in [200, 503]
+            
+            data = response.json()
+            assert "status" in data
+            assert "checks" in data
 
 
 class TestTelemetryIngestion:

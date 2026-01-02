@@ -3,6 +3,7 @@ Pytest configuration and fixtures
 """
 import asyncio
 import pytest
+import pytest_asyncio
 import sys
 from pathlib import Path
 
@@ -11,22 +12,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 
 @pytest.fixture(scope="session")
-def event_loop():
-    """Create an instance of the default event loop for the test session."""
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
+def event_loop_policy():
+    """Use default event loop policy."""
+    return asyncio.DefaultEventLoopPolicy()
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest_asyncio.fixture(scope="function", autouse=True)
 async def setup_test_environment():
     """Setup test environment before running tests"""
     from utils import wait_for_backend
     
-    print("\n=== Setting up test environment ===")
-    
     # Wait for backend to be ready
-    backend_ready = await wait_for_backend(max_retries=10, delay=1.0)
+    backend_ready = await wait_for_backend(max_retries=5, delay=0.5)
     
     if not backend_ready:
         pytest.skip("Backend not available - skipping integration tests")

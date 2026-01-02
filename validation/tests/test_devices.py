@@ -2,6 +2,7 @@
 Integration Tests for Device Management API
 """
 import pytest
+import pytest_asyncio
 from datetime import datetime
 
 from config import config
@@ -9,14 +10,14 @@ from generators import DeviceGenerator
 from utils import APIClient, DataValidator
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture(scope="function")
 async def api_client():
-    """Shared API client for tests"""
+    """API client for tests"""
     async with APIClient() as client:
         yield client
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="function")
 def device_generator():
     """Device data generator"""
     return DeviceGenerator(seed=42)

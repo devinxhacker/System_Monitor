@@ -26,11 +26,8 @@ func (h *TelemetryHandler) IngestTelemetry(w http.ResponseWriter, r *http.Reques
 	var batch []models.TelemetryData
 
 	if err := json.NewDecoder(r.Body).Decode(&batch); err != nil {
-		// Try single record
-		var single models.TelemetryData
+		// Try single record - re-read would require buffering, so handle the error
 		r.Body.Close()
-		
-		// Re-read would require buffering, so we'll try to handle the error
 		writeError(w, http.StatusBadRequest, "Invalid JSON payload")
 		return
 	}

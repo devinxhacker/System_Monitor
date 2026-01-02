@@ -3,6 +3,7 @@ End-to-End Integration Tests
 """
 import asyncio
 import pytest
+import pytest_asyncio
 from datetime import datetime, timedelta
 
 from config import config
@@ -10,14 +11,14 @@ from generators import TelemetryGenerator, DeviceGenerator
 from utils import APIClient, MetricsCollector, wait_for_backend
 
 
-@pytest.fixture(scope="module")
+@pytest_asyncio.fixture(scope="function")
 async def api_client():
-    """Shared API client for tests"""
+    """API client for tests"""
     async with APIClient() as client:
         yield client
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="function")
 def telemetry_generator():
     return TelemetryGenerator(seed=42)
 

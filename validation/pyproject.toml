@@ -42,8 +42,9 @@ include = ["tests*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
-addopts = "-v --tb=short --html=reports/test_report.html --self-contained-html"
+addopts = "-v --tb=short"
 markers = [
     "integration: marks tests as integration tests",
     "smoke: marks tests as smoke tests",
