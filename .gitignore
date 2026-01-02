@@ -1,0 +1,65 @@
+# Git ignore patterns for SysMonitor project
+
+# Build outputs
+firmware/build/
+backend/sysmonitor-backend
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go
+backend/vendor/
+*.test
+
+# Python
+validation/.venv/
+validation/__pycache__/
+validation/*.egg-info/
+validation/.pytest_cache/
+validation/reports/
+*.pyc
+*.pyo
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment files
+.env
+.env.local
+*.env
+
+# Terraform
+infrastructure/terraform/.terraform/
+infrastructure/terraform/*.tfstate
+infrastructure/terraform/*.tfstate.*
+infrastructure/terraform/*.tfplan
+infrastructure/terraform/.terraform.lock.hcl
+
+# Docker
+infrastructure/docker/data/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Secrets
+*.pem
+*.key
+secrets/
